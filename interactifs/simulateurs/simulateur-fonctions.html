@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulateur — La Machine à Fonctions | Maths Excellence</title>
+<style>
+  :root{
+    --paper:#f9f5ec;
+    --paper-line:#e4dcc8;
+    --ink:#2e2a22;
+    --ink-soft:#6b6252;
+    --brass:#a9792c;
+    --brass-deep:#7d5a1f;
+    --x-color:#3a6ea5;
+    --y-color:#b0463c;
+    --curve-color:#3f7d58;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family: Georgia, 'Iowan Old Style', 'Palatino Linotype', serif;
+    padding:2.2em 1em 3em;
+  }
+  .wrap{max-width:760px; margin:0 auto;}
+  header{
+    text-align:center; margin-bottom:1.3em;
+    border-bottom:2px solid var(--brass); padding-bottom:1em;
+  }
+  .eyebrow{
+    font-family:'Segoe UI', system-ui, sans-serif;
+    letter-spacing:.14em; text-transform:uppercase; font-size:.72rem;
+    color:var(--brass-deep); font-weight:600;
+  }
+  h1{ font-size:1.75rem; margin:.25em 0 .1em; }
+  .sub{ font-family:'Segoe UI', system-ui, sans-serif; font-size:.85rem; color:var(--ink-soft); font-style:italic; }
+  .intro{
+    font-family:'Segoe UI', system-ui, sans-serif; font-size:.92rem; color:var(--ink-soft);
+    line-height:1.55; margin-bottom:1.4em; text-align:center;
+  }
+  .stage{
+    background:#fffdf8; border:1px solid var(--paper-line); border-radius:8px;
+    padding:1.4em 1.2em 1.2em; box-shadow:0 1px 3px rgba(0,0,0,.05);
+  }
+  .fn-picker{
+    display:flex; flex-wrap:wrap; gap:.5em; justify-content:center; margin-bottom:1.4em;
+    font-family:'Segoe UI', system-ui, sans-serif;
+  }
+  .fn-btn{
+    border:1px solid var(--paper-line); background:#fff; padding:.5em 1em; border-radius:20px;
+    cursor:pointer; font-size:.9rem; font-weight:600; color:var(--ink-soft); transition:all .15s;
+  }
+  .fn-btn:hover{ border-color:var(--brass); color:var(--ink); }
+  .fn-btn.active{ background:var(--brass-deep); border-color:var(--brass-deep); color:#fff; }
+
+  .machine-row{
+    display:flex; align-items:center; justify-content:center; gap:.8em;
+    margin-bottom:1.3em; flex-wrap:wrap;
+  }
+  .slot{
+    text-align:center; font-family:'Segoe UI', system-ui, sans-serif;
+  }
+  .slot .box{
+    width:92px; height:72px; border-radius:8px; display:flex; align-items:center; justify-content:center;
+    font-family:Georgia,serif; font-size:1.5rem; font-weight:700; border:2px solid;
+  }
+  .slot.in .box{ border-color:var(--x-color); color:var(--x-color); background:#eef4fa; }
+  .slot.out .box{ border-color:var(--y-color); color:var(--y-color); background:#fbeeec; }
+  .slot .lbl{ font-size:.72rem; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-soft); margin-top:.4em; }
+  .machine-mid{
+    display:flex; flex-direction:column; align-items:center; gap:.3em;
+  }
+  .gear{
+    width:76px; height:76px; border-radius:12px; background:var(--brass-deep);
+    display:flex; align-items:center; justify-content:center; color:#fff;
+    font-family:Georgia,serif; font-size:1.1rem; font-weight:700; box-shadow:0 2px 6px rgba(0,0,0,.15);
+  }
+  .arrow{ font-size:1.5rem; color:var(--ink-soft); }
+
+  .controls{ margin-bottom:1.3em; font-family:'Segoe UI', system-ui, sans-serif; }
+  .ctrl-label{ display:flex; justify-content:space-between; font-size:.85rem; font-weight:700; margin-bottom:.4em; }
+  input[type="range"]{ width:100%; accent-color:var(--x-color); }
+
+  svg{ width:100%; height:auto; display:block; }
+
+  .readout{
+    margin-top:1.2em; font-family:'Segoe UI', system-ui, sans-serif; font-size:.95rem;
+    background:#fdf9f0; border:1px dashed var(--brass); border-radius:7px; padding:1em 1.2em;
+    text-align:center; line-height:1.7;
+  }
+  .readout .formula{ font-family:Georgia,serif; font-size:1.1rem; color:var(--brass-deep); font-weight:700; }
+
+  .antecedent-box{
+    margin-top:1em; display:flex; gap:.6em; align-items:center; justify-content:center; flex-wrap:wrap;
+    font-family:'Segoe UI', system-ui, sans-serif; font-size:.9rem;
+  }
+  .antecedent-box input{
+    width:80px; padding:.35em .5em; border:1px solid var(--paper-line); border-radius:5px; font-size:.9rem;
+  }
+  .antecedent-box button{
+    background:var(--brass-deep); color:#fff; border:none; padding:.45em 1em; border-radius:5px;
+    cursor:pointer; font-weight:600; font-size:.85rem;
+  }
+  .antecedent-box button:hover{ background:var(--brass); }
+  #antResult{ font-weight:700; color:var(--curve-color); }
+
+  footer{
+    text-align:center; font-family:'Segoe UI', system-ui, sans-serif; font-size:.78rem; color:var(--ink-soft);
+    margin-top:2.2em; border-top:1px solid var(--paper-line); padding-top:1em;
+  }
+  footer b{color:var(--brass-deep);}
+  @media (max-width:480px){
+    .slot .box{ width:72px; height:60px; font-size:1.2rem; }
+    .gear{ width:60px; height:60px; font-size:.9rem; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Tronc Commun · Simulateur interactif</div>
+    <h1>La Machine à Fonctions</h1>
+    <div class="sub">Pr. Mustapha LAGUSIBY — www.mathsexcellence.com</div>
+  </header>
+
+  <div class="intro">
+    Choisis une fonction, fais glisser <b style="color:#3a6ea5">x</b> dans la machine, et regarde
+    ce qu'elle renvoie en sortie : <b style="color:#b0463c">f(x)</b>. Le point correspondant s'affiche
+    en direct sur le graphique.
+  </div>
+
+  <div class="stage">
+    <div class="fn-picker" id="fnPicker"></div>
+
+    <div class="machine-row">
+      <div class="slot in">
+        <div class="box" id="xBox">0</div>
+        <div class="lbl">Entrée : x</div>
+      </div>
+      <div class="machine-mid">
+        <div class="gear" id="gearLabel">f</div>
+        <div class="arrow">➜</div>
+      </div>
+      <div class="slot out">
+        <div class="box" id="yBox">0</div>
+        <div class="lbl">Sortie : f(x)</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="ctrl-label"><span>Déplacer x</span><span id="xVal">0</span></div>
+      <input type="range" id="xSlider" min="-6" max="6" step="0.1" value="0">
+    </div>
+
+    <svg id="graphSvg" viewBox="0 0 640 360"></svg>
+
+    <div class="readout">
+      <div class="formula" id="formulaLine">f(x) = x</div>
+      <div>Avec x = <span id="xEcho">0</span> : f(<span id="xEcho2">0</span>) = <span id="yEcho">0</span></div>
+    </div>
+
+    <div class="antecedent-box">
+      <label>Chercher l'antécédent de y =</label>
+      <input type="number" id="yTarget" value="4" step="0.5">
+      <button id="findAntBtn">Chercher</button>
+      <span id="antResult"></span>
+    </div>
+  </div>
+
+  <footer>Pr. <b>Mustapha LAGUSIBY</b> — <b>www.mathsexcellence.com</b></footer>
+</div>
+
+<script>
+const FUNCTIONS = [
+  { key:'affine', label:'f(x) = 2x − 1', formula:'f(x) = 2x − 1', fn: x => 2*x - 1,
+    antecedent: y => (y+1)/2 },
+  { key:'carre', label:'f(x) = x²', formula:'f(x) = x²', fn: x => x*x,
+    antecedent: y => y < 0 ? null : Math.sqrt(y) },
+  { key:'inverse', label:'f(x) = 1/x', formula:'f(x) = 1/x', fn: x => x === 0 ? NaN : 1/x,
+    antecedent: y => y === 0 ? null : 1/y },
+  { key:'racine', label:'f(x) = √x', formula:'f(x) = √x', fn: x => x < 0 ? NaN : Math.sqrt(x),
+    antecedent: y => y < 0 ? null : y*y },
+];
+
+let current = FUNCTIONS[0];
+let xVal = 0;
+
+const picker = document.getElementById('fnPicker');
+FUNCTIONS.forEach(f => {
+  const btn = document.createElement('button');
+  btn.className = 'fn-btn' + (f.key === current.key ? ' active' : '');
+  btn.textContent = f.label;
+  btn.dataset.key = f.key;
+  btn.addEventListener('click', () => {
+    current = FUNCTIONS.find(item => item.key === f.key);
+    document.querySelectorAll('.fn-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('antResult').textContent = '';
+    render();
+  });
+  picker.appendChild(btn);
+});
+
+const svg = document.getElementById('graphSvg');
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs){
+  const e = document.createElementNS(NS, tag);
+  for(const k in attrs) e.setAttribute(k, attrs[k]);
+  return e;
+}
+
+// Graph coordinate system: x,y in [-6,6] mapped to viewBox 640x360, origin centered
+const W = 640, H = 360;
+const SCALE = 26; // px per unit
+const OX = W/2, OY = H/2;
+function toPx(x, y){ return [OX + x*SCALE, OY - y*SCALE]; }
+
+function render(){
+  svg.innerHTML = '';
+
+  // grid lines
+  for(let i=-6;i<=6;i++){
+    const [gx,] = toPx(i,0);
+    svg.appendChild(el('line',{x1:gx,y1:0,x2:gx,y2:H, stroke:'#eee2c9', 'stroke-width':1}));
+    const [,gy] = toPx(0,i);
+    svg.appendChild(el('line',{x1:0,y1:gy,x2:W,y2:gy, stroke:'#eee2c9', 'stroke-width':1}));
+  }
+  // axes
+  const [ax0,ay0] = toPx(-6.3,0), [ax1,ay1] = toPx(6.3,0);
+  svg.appendChild(el('line',{x1:ax0,y1:ay0,x2:ax1,y2:ay1, stroke:'#7d5a1f', 'stroke-width':1.5}));
+  const [bx0,by0] = toPx(0,-6.3), [bx1,by1] = toPx(0,6.3);
+  svg.appendChild(el('line',{x1:bx0,y1:by0,x2:bx1,y2:by1, stroke:'#7d5a1f', 'stroke-width':1.5}));
+
+  // curve
+  let d = '';
+  for(let px=0; px<=W; px+=2){
+    const xg = (px - OX)/SCALE;
+    const yg = current.fn(xg);
+    if(!isFinite(yg) || Math.abs(yg) > 7) { d += ''; continue; }
+    const [cx,cy] = toPx(xg,yg);
+    d += (d===''? 'M':'L') + cx.toFixed(1) + ',' + cy.toFixed(1) + ' ';
+  }
+  svg.appendChild(el('path',{d, fill:'none', stroke:'#3f7d58', 'stroke-width':2.5}));
+
+  // current point + guide lines
+  const yVal = current.fn(xVal);
+  if(isFinite(yVal)){
+    const [px,py] = toPx(xVal,yVal);
+    const [zx,zy] = toPx(xVal,0);
+    const [wx,wy] = toPx(0,yVal);
+    svg.appendChild(el('line',{x1:px,y1:py,x2:zx,y2:zy, stroke:'#3a6ea5', 'stroke-width':1.5, 'stroke-dasharray':'4,3'}));
+    svg.appendChild(el('line',{x1:px,y1:py,x2:wx,y2:wy, stroke:'#b0463c', 'stroke-width':1.5, 'stroke-dasharray':'4,3'}));
+    svg.appendChild(el('circle',{cx:px,cy:py,r:6,fill:'#3f7d58'}));
+  }
+
+  document.getElementById('xBox').textContent = xVal.toFixed(1);
+  document.getElementById('yBox').textContent = isFinite(yVal) ? round2(yVal) : '∅';
+  document.getElementById('xVal').textContent = xVal.toFixed(1);
+  document.getElementById('formulaLine').textContent = current.formula;
+  document.getElementById('xEcho').textContent = xVal.toFixed(1);
+  document.getElementById('xEcho2').textContent = xVal.toFixed(1);
+  document.getElementById('yEcho').textContent = isFinite(yVal) ? round2(yVal) : 'non défini';
+}
+
+function round2(v){ return Math.round(v*100)/100; }
+
+document.getElementById('xSlider').addEventListener('input', e => {
+  xVal = parseFloat(e.target.value);
+  render();
+});
+
+document.getElementById('findAntBtn').addEventListener('click', () => {
+  const y = parseFloat(document.getElementById('yTarget').value);
+  const result = current.antecedent(y);
+  const out = document.getElementById('antResult');
+  if(result === null || !isFinite(result)){
+    out.textContent = `Aucun antécédent réel pour y = ${y}.`;
+  } else if(current.key === 'carre' && y > 0){
+    out.textContent = `x = ${round2(result)} ou x = ${round2(-result)}`;
+  } else {
+    out.textContent = `x = ${round2(result)}`;
+  }
+});
+
+render();
+</script>
+</body>
+</html>
