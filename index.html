@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maths Excellence — Exercices Interactifs</title>
+<style>
+  :root{
+    --paper:#f9f5ec;
+    --paper-line:#e4dcc8;
+    --ink:#2e2a22;
+    --ink-soft:#6b6252;
+    --brass:#a9792c;
+    --brass-deep:#7d5a1f;
+    --green:#3f7d58;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family: Georgia, 'Iowan Old Style', 'Palatino Linotype', serif;
+  }
+  header{
+    text-align:center;
+    padding:3em 1em 2em;
+    border-bottom:3px double var(--brass);
+    background:#fffdf8;
+  }
+  .eyebrow{
+    font-family:'Segoe UI', system-ui, sans-serif;
+    letter-spacing:.18em; text-transform:uppercase; font-size:.75rem;
+    color:var(--brass-deep); font-weight:700;
+  }
+  h1{ font-size:2.3rem; margin:.3em 0 .15em; }
+  .sub{
+    font-family:'Segoe UI', system-ui, sans-serif;
+    font-size:.95rem; color:var(--ink-soft); font-style:italic;
+  }
+  main{ max-width:900px; margin:0 auto; padding:2.5em 1.2em 4em; }
+  section{ margin-bottom:2.6em; }
+  section h2{
+    font-size:1.3rem;
+    border-bottom:1px solid var(--paper-line);
+    padding-bottom:.4em;
+    margin-bottom:1em;
+    color:var(--brass-deep);
+  }
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(230px,1fr));
+    gap:.9em;
+  }
+  a.card{
+    display:block;
+    background:#fffdf8;
+    border:1px solid var(--paper-line);
+    border-left:4px solid var(--brass);
+    border-radius:5px;
+    padding:1em 1.1em;
+    text-decoration:none;
+    color:var(--ink);
+    font-family:'Segoe UI', system-ui, sans-serif;
+    transition:transform .12s, box-shadow .12s, border-color .12s;
+  }
+  a.card:hover{
+    transform:translateY(-2px);
+    box-shadow:0 3px 10px rgba(0,0,0,.07);
+    border-left-color:var(--green);
+  }
+  a.card .tag{
+    display:block;
+    font-size:.68rem;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--brass-deep);
+    font-weight:700;
+    margin-bottom:.35em;
+  }
+  a.card .name{
+    font-family:Georgia, serif;
+    font-size:1.05rem;
+    font-weight:700;
+  }
+  .simul-card{ border-left-color:var(--green); }
+  .simul-card:hover{ border-left-color:var(--brass); }
+  footer{
+    text-align:center;
+    font-family:'Segoe UI', system-ui, sans-serif;
+    font-size:.8rem;
+    color:var(--ink-soft);
+    padding:2em 1em 3em;
+    border-top:1px solid var(--paper-line);
+  }
+  footer b{ color:var(--brass-deep); }
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Maths Excellence · Ressources Interactives</div>
+  <h1>Exercices Interactifs — 3ème Année Collège</h1>
+  <div class="sub">Pr. Mustapha LAGUSIBY — www.mathsexcellence.com</div>
+</header>
+
+<main>
+  <section>
+    <h2>🧭 Simulateurs</h2>
+    <div class="grid">
+      <a class="card simul-card" href="interactifs/simulateurs/simulateur-barycentre.html">
+        <span class="tag">Simulateur</span>
+        <span class="name">La Balance du Barycentre</span>
+      </a>
+    </div>
+  </section>
+
+  <section>
+    <h2>📝 QCM Auto-Correctifs</h2>
+    <div class="grid">
+      <a class="card" href="interactifs/qcm/qcm-calcul-numerique.html"><span class="tag">QCM</span><span class="name">Calcul Numérique</span></a>
+      <a class="card" href="interactifs/qcm/qcm-puissances.html"><span class="tag">QCM</span><span class="name">Puissances</span></a>
+      <a class="card" href="interactifs/qcm/qcm-calcul-litteral.html"><span class="tag">QCM</span><span class="name">Calcul Littéral</span></a>
+      <a class="card" href="interactifs/qcm/qcm-equations-inequations.html"><span class="tag">QCM</span><span class="name">Équations et Inéquations</span></a>
+      <a class="card" href="interactifs/qcm/qcm-systemes-equations.html"><span class="tag">QCM</span><span class="name">Systèmes d'Équations</span></a>
+      <a class="card" href="interactifs/qcm/qcm-fonctions-lineaires-affines.html"><span class="tag">QCM</span><span class="name">Fonctions Linéaires et Affines</span></a>
+      <a class="card" href="interactifs/qcm/qcm-statistiques.html"><span class="tag">QCM</span><span class="name">Statistiques</span></a>
+      <a class="card" href="interactifs/qcm/qcm-theoreme-thales.html"><span class="tag">QCM</span><span class="name">Théorème de Thalès</span></a>
+      <a class="card" href="interactifs/qcm/qcm-trigonometrie.html"><span class="tag">QCM</span><span class="name">Trigonométrie</span></a>
+      <a class="card" href="interactifs/qcm/qcm-vecteurs-translation.html"><span class="tag">QCM</span><span class="name">Vecteurs et Translation</span></a>
+      <a class="card" href="interactifs/qcm/qcm-rotation.html"><span class="tag">QCM</span><span class="name">La Rotation</span></a>
+      <a class="card" href="interactifs/qcm/qcm-reperage-plan.html"><span class="tag">QCM</span><span class="name">Repérage dans le Plan</span></a>
+      <a class="card" href="interactifs/qcm/qcm-sphere-boule.html"><span class="tag">QCM</span><span class="name">Sphère et Boule</span></a>
+      <a class="card" href="interactifs/qcm/qcm-racines-carrees.html"><span class="tag">QCM</span><span class="name">Racines Carrées</span></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Pr. <b>Mustapha LAGUSIBY</b> — <b>www.mathsexcellence.com</b><br>
+  Site hébergé via GitHub Pages
+</footer>
+</body>
+</html>

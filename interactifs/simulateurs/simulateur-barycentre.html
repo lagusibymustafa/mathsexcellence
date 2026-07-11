@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulateur — Barycentre | Maths Excellence</title>
+<style>
+  :root{
+    --paper:#f9f5ec;
+    --paper-line:#e4dcc8;
+    --ink:#2e2a22;
+    --ink-soft:#6b6252;
+    --brass:#a9792c;
+    --brass-deep:#7d5a1f;
+    --a-color:#3a6ea5;
+    --b-color:#b0463c;
+    --g-color:#3f7d58;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family: Georgia, 'Iowan Old Style', 'Palatino Linotype', serif;
+    padding:2.2em 1em 3em;
+  }
+  .wrap{max-width:720px; margin:0 auto;}
+  header{
+    text-align:center;
+    margin-bottom:1.3em;
+    border-bottom:2px solid var(--brass);
+    padding-bottom:1em;
+  }
+  .eyebrow{
+    font-family:'Segoe UI', system-ui, sans-serif;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    font-size:.72rem;
+    color:var(--brass-deep);
+    font-weight:600;
+  }
+  h1{ font-size:1.75rem; margin:.25em 0 .1em; }
+  .sub{
+    font-family:'Segoe UI', system-ui, sans-serif;
+    font-size:.85rem;
+    color:var(--ink-soft);
+    font-style:italic;
+  }
+  .intro{
+    font-family:'Segoe UI', system-ui, sans-serif;
+    font-size:.92rem;
+    color:var(--ink-soft);
+    line-height:1.55;
+    margin-bottom:1.6em;
+    text-align:center;
+  }
+  .stage{
+    background:#fffdf8;
+    border:1px solid var(--paper-line);
+    border-radius:8px;
+    padding:1.6em 1.2em 1.2em;
+    box-shadow:0 1px 3px rgba(0,0,0,.05);
+  }
+  svg{ width:100%; height:auto; display:block; touch-action:none; }
+  .controls{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:1.2em;
+    margin-top:1.6em;
+    font-family:'Segoe UI', system-ui, sans-serif;
+  }
+  .ctrl{
+    background:#fdf9f0;
+    border:1px solid var(--paper-line);
+    border-radius:7px;
+    padding:.9em 1em;
+  }
+  .ctrl .label{
+    display:flex; align-items:center; gap:.5em;
+    font-size:.85rem; font-weight:700; margin-bottom:.5em;
+  }
+  .dot{width:11px; height:11px; border-radius:50%; flex:none;}
+  .dot.a{background:var(--a-color);}
+  .dot.b{background:var(--b-color);}
+  input[type="range"]{ width:100%; accent-color:var(--brass-deep); }
+  .val{ font-family:Georgia,serif; font-weight:700; color:var(--ink); }
+  .readout{
+    margin-top:1.4em;
+    font-family:'Segoe UI', system-ui, sans-serif;
+    font-size:.95rem;
+    background:#fdf9f0;
+    border:1px dashed var(--brass);
+    border-radius:7px;
+    padding:1em 1.2em;
+    text-align:center;
+    line-height:1.7;
+  }
+  .readout .formula{ font-family:Georgia,serif; font-size:1.05rem; color:var(--brass-deep); font-weight:700; }
+  .readout .g-coord{ color:var(--g-color); font-weight:700; }
+  .hint{
+    font-family:'Segoe UI', system-ui, sans-serif;
+    font-size:.78rem;
+    color:var(--ink-soft);
+    text-align:center;
+    margin-top:.7em;
+  }
+  footer{
+    text-align:center;
+    font-family:'Segoe UI', system-ui, sans-serif;
+    font-size:.78rem;
+    color:var(--ink-soft);
+    margin-top:2.2em;
+    border-top:1px solid var(--paper-line);
+    padding-top:1em;
+  }
+  footer b{color:var(--brass-deep);}
+  @media (max-width:520px){
+    .controls{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">3ème Année Collège · Simulateur interactif</div>
+    <h1>La Balance du Barycentre</h1>
+    <div class="sub">Pr. Mustapha LAGUSIBY — www.mathsexcellence.com</div>
+  </header>
+
+  <div class="intro">
+    Déplace les points <b style="color:#3a6ea5">A</b> et <b style="color:#b0463c">B</b> sur la règle, règle les poids <b>a</b> et <b>b</b>,
+    et observe comment le barycentre <b style="color:#3f7d58">G</b> se déplace pour équilibrer la balance —
+    exactement comme un centre de gravité.
+  </div>
+
+  <div class="stage">
+    <svg id="scene" viewBox="0 0 640 260"></svg>
+
+    <div class="controls">
+      <div class="ctrl">
+        <div class="label"><span class="dot a"></span> Poids de A : <span class="val" id="aVal">1</span></div>
+        <input type="range" id="aSlider" min="1" max="10" step="1" value="1">
+      </div>
+      <div class="ctrl">
+        <div class="label"><span class="dot b"></span> Poids de B : <span class="val" id="bVal">1</span></div>
+        <input type="range" id="bSlider" min="1" max="10" step="1" value="1">
+      </div>
+    </div>
+
+    <div class="readout">
+      <div class="formula" id="formulaLine">a·GA + b·GB = 0</div>
+      <div>Avec a = <span id="aEcho">1</span> et b = <span id="bEcho">1</span> :
+        G = bar{(A ; <span id="aEcho2">1</span>), (B ; <span id="bEcho2">1</span>)}</div>
+      <div>Position de G sur la règle : <span class="g-coord" id="gCoord">0,00</span></div>
+    </div>
+    <div class="hint">Astuce : fais glisser A ou B directement sur la règle avec la souris ou le doigt.</div>
+  </div>
+
+  <footer>Pr. <b>Mustapha LAGUSIBY</b> — <b>www.mathsexcellence.com</b></footer>
+</div>
+
+<script>
+const svg = document.getElementById('scene');
+const NS = 'http://www.w3.org/2000/svg';
+
+// Coordinate system: number line from -8 to 8 mapped to x pixels 60..580
+const RANGE = [-8, 8];
+const PXA = 60, PXB = 580;
+function toPx(v){ return PXA + (v - RANGE[0]) / (RANGE[1]-RANGE[0]) * (PXB-PXA); }
+function toVal(px){ return RANGE[0] + (px-PXA)/(PXB-PXA) * (RANGE[1]-RANGE[0]); }
+
+let posA = -4, posB = 4;
+let weightA = 1, weightB = 1;
+
+function el(tag, attrs){
+  const e = document.createElementNS(NS, tag);
+  for(const k in attrs) e.setAttribute(k, attrs[k]);
+  return e;
+}
+
+function render(){
+  svg.innerHTML = '';
+
+  const gVal = (weightA*posA + weightB*posB) / (weightA+weightB);
+  const gPx = toPx(gVal);
+
+  // Baseline (the "ground")
+  svg.appendChild(el('line', {x1:30, y1:210, x2:610, y2:210, stroke:'#e4dcc8', 'stroke-width':2}));
+
+  // Fulcrum (triangle) at G
+  const triH = 26;
+  svg.appendChild(el('polygon', {
+    points:`${gPx-16},210 ${gPx+16},210 ${gPx},${210-triH}`,
+    fill:'#3f7d58', opacity:.85
+  }));
+
+  // The beam (lever), tilting slightly based on imbalance for visual interest
+  const tilt = Math.max(-8, Math.min(8, (weightB-weightA)*0.6));
+  const beamY = 210 - triH;
+  const angleRad = tilt * Math.PI/180;
+  const halfLen = (PXB-PXA)/2 + 20;
+  const midX = (toPx(posA)+toPx(posB))/2;
+  const x1 = midX - halfLen*Math.cos(angleRad), y1 = beamY - halfLen*Math.sin(angleRad) - (midX-toPx(posA)>0?0:0);
+  const x2 = midX + halfLen*Math.cos(angleRad), y2 = beamY + halfLen*Math.sin(angleRad);
+  svg.appendChild(el('line', {x1, y1: beamY - (midX-x1)*Math.tan(angleRad), x2, y2: beamY - (midX-x2)*Math.tan(angleRad), stroke:'#7d5a1f', 'stroke-width':5, 'stroke-linecap':'round'}));
+
+  // number line ticks
+  for(let v=RANGE[0]; v<=RANGE[1]; v++){
+    const px = toPx(v);
+    svg.appendChild(el('line', {x1:px, y1:206, x2:px, y2:214, stroke:'#c9bfa4', 'stroke-width':1}));
+    if(v % 2 === 0){
+      const t = el('text', {x:px, y:230, 'text-anchor':'middle', 'font-size':'11', fill:'#6b6252', 'font-family':'Segoe UI, sans-serif'});
+      t.textContent = v;
+      svg.appendChild(t);
+    }
+  }
+
+  // Weight blocks (stacked squares) above A and B, sitting on the tilted beam
+  function beamYAt(px){ return beamY - (midX-px)*Math.tan(angleRad); }
+
+  function drawWeightStack(px, weight, color, label){
+    const by = beamYAt(px);
+    const blockSize = 14;
+    for(let i=0;i<weight;i++){
+      svg.appendChild(el('rect', {
+        x:px-blockSize/2, y:by-8-(i+1)*blockSize, width:blockSize, height:blockSize-2,
+        fill:color, opacity:0.85, rx:2
+      }));
+    }
+    // pin/point marker
+    svg.appendChild(el('circle', {cx:px, cy:by-8, r:6, fill:color}));
+    const lbl = el('text', {x:px, y:by-8-weight*blockSize-10, 'text-anchor':'middle', 'font-size':'15', 'font-weight':'700', fill:color, 'font-family':'Georgia, serif'});
+    lbl.textContent = label;
+    svg.appendChild(lbl);
+  }
+
+  drawWeightStack(toPx(posA), weightA, '#3a6ea5', 'A');
+  drawWeightStack(toPx(posB), weightB, '#b0463c', 'B');
+
+  // G label under fulcrum
+  const gLbl = el('text', {x:gPx, y:246, 'text-anchor':'middle', 'font-size':'14', 'font-weight':'700', fill:'#3f7d58', 'font-family':'Georgia, serif'});
+  gLbl.textContent = `G (${gVal.toFixed(2)})`;
+  svg.appendChild(gLbl);
+
+  // Draggable handles (invisible larger hit areas) for A and B at baseline
+  ['A','B'].forEach(which => {
+    const px = which==='A' ? toPx(posA) : toPx(posB);
+    const color = which==='A' ? '#3a6ea5' : '#b0463c';
+    const handle = el('circle', {cx:px, cy:210, r:12, fill:color, opacity:0.15, cursor:'grab', 'data-handle':which});
+    svg.appendChild(handle);
+  });
+
+  document.getElementById('gCoord').textContent = gVal.toFixed(2);
+  document.getElementById('formulaLine').textContent = `${weightA}·GA + ${weightB}·GB = 0`;
+  document.getElementById('aEcho').textContent = weightA;
+  document.getElementById('bEcho').textContent = weightB;
+  document.getElementById('aEcho2').textContent = weightA;
+  document.getElementById('bEcho2').textContent = weightB;
+}
+
+render();
+
+document.getElementById('aSlider').addEventListener('input', e=>{
+  weightA = parseInt(e.target.value);
+  document.getElementById('aVal').textContent = weightA;
+  render();
+});
+document.getElementById('bSlider').addEventListener('input', e=>{
+  weightB = parseInt(e.target.value);
+  document.getElementById('bVal').textContent = weightB;
+  render();
+});
+
+// Dragging A/B handles
+let dragging = null;
+function svgPoint(evt){
+  const pt = svg.createSVGPoint();
+  const touch = evt.touches ? evt.touches[0] : evt;
+  pt.x = touch.clientX; pt.y = touch.clientY;
+  const ctm = svg.getScreenCTM().inverse();
+  return pt.matrixTransform(ctm);
+}
+function startDrag(evt){
+  const target = evt.target;
+  if(target && target.getAttribute && target.getAttribute('data-handle')){
+    dragging = target.getAttribute('data-handle');
+    evt.preventDefault();
+  }
+}
+function moveDrag(evt){
+  if(!dragging) return;
+  const p = svgPoint(evt);
+  let v = toVal(p.x);
+  v = Math.max(RANGE[0], Math.min(RANGE[1], v));
+  v = Math.round(v*10)/10;
+  if(dragging==='A'){ posA = Math.min(v, posB-0.5); }
+  else { posB = Math.max(v, posA+0.5); }
+  render();
+  evt.preventDefault();
+}
+function endDrag(){ dragging = null; }
+
+svg.addEventListener('mousedown', startDrag);
+svg.addEventListener('touchstart', startDrag, {passive:false});
+window.addEventListener('mousemove', moveDrag);
+window.addEventListener('touchmove', moveDrag, {passive:false});
+window.addEventListener('mouseup', endDrag);
+window.addEventListener('touchend', endDrag);
+</script>
+</body>
+</html>
