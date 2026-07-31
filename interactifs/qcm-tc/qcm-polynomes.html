@@ -3,216 +3,489 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>QCM — Les Polynômes | Maths Excellence</title>
+<title>Contrôle — Les polynômes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;1,500&family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+    svg: { fontCache: 'global' },
+    options: { skipHtmlTags: ['script','noscript','style','textarea','pre'] }
+  };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js"></script>
 <style>
   :root{
-    --paper:#f9f5ec;
-    --paper-line:#e4dcc8;
-    --ink:#2e2a22;
-    --ink-soft:#6b6252;
-    --brass:#a9792c;
-    --brass-deep:#7d5a1f;
-    --good:#3f7d58;
-    --good-bg:#e9f3ec;
-    --bad:#b0463c;
-    --bad-bg:#fbeae8;
+    --board:#1b2624;
+    --board-2:#20302d;
+    --card:#233631;
+    --chalk:#eef3ee;
+    --chalk-dim:#a9bcb6;
+    --amber:#e7c368;
+    --amber-dim:#9c894f;
+    --good:#7ec98a;
+    --bad:#e08a7d;
+    --rule: rgba(238,243,238,.14);
   }
   *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
   body{
-    margin:0;
     background:
-      linear-gradient(var(--paper-line) 1px, transparent 1px);
-    background-size: 100% 2.1em;
-    background-color:var(--paper);
-    color:var(--ink);
-    font-family: Georgia, 'Iowan Old Style', 'Palatino Linotype', serif;
-    padding:2.5em 1em 4em;
+      radial-gradient(ellipse at 20% -10%, rgba(231,195,104,.07), transparent 45%),
+      var(--board);
+    color:var(--chalk);
+    font-family:'Space Grotesk', sans-serif;
+    min-height:100vh;
+    padding:40px 18px 80px;
   }
-  .sheet{ max-width:640px; margin:0 auto; }
-  header{ text-align:center; margin-bottom:1.6em; border-bottom:2px solid var(--brass); padding-bottom:1em; }
+  .wrap{max-width:840px; margin:0 auto;}
+
   .eyebrow{
-    font-family:'Segoe UI', system-ui, sans-serif;
-    letter-spacing:.14em; text-transform:uppercase; font-size:.72rem;
-    color:var(--brass-deep); font-weight:600;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:.72rem;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:var(--amber);
+    margin:0 0 10px 0;
   }
-  h1{ font-size:1.85rem; margin:.25em 0 .1em; color:var(--ink); }
-  .sub{ font-family:'Segoe UI', system-ui, sans-serif; font-size:.85rem; color:var(--ink-soft); font-style:italic; }
-  .score-band{
-    display:flex; justify-content:space-between; align-items:center;
-    font-family:'Segoe UI', system-ui, sans-serif; font-size:.9rem; color:var(--ink-soft);
-    margin-bottom:1.4em; padding:0 .2em;
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:clamp(1.7rem, 4vw, 2.5rem);
+    line-height:1.15;
+    margin:0 0 6px 0;
   }
-  #scoreVal{font-weight:700; color:var(--brass-deep); font-size:1rem;}
+  h1 em{font-style:italic; color:var(--amber); font-weight:500;}
+  .subhead{
+    color:var(--chalk-dim);
+    font-size:.95rem;
+    margin:0 0 22px 0;
+    max-width:56ch;
+  }
+  .chalk-rule{
+    width:100%; height:14px;
+    margin:6px 0 28px 0;
+    opacity:.55;
+  }
+
+  .progress-row{
+    display:flex; align-items:center; gap:14px;
+    margin-bottom:26px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:.78rem;
+    color:var(--chalk-dim);
+  }
+  .progress-track{
+    flex:1; height:6px; border-radius:4px;
+    background:rgba(238,243,238,.1);
+    overflow:hidden;
+  }
+  .progress-fill{
+    height:100%; width:0%;
+    background:linear-gradient(90deg, var(--amber-dim), var(--amber));
+    border-radius:4px;
+    transition:width .35s ease;
+  }
+  .score-chip{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:.78rem;
+    color:var(--good);
+    white-space:nowrap;
+  }
+
   .card{
-    background:#fffdf8; border:1px solid var(--paper-line); border-left:4px solid var(--brass);
-    border-radius:3px; padding:1.3em 1.4em 1.1em; margin-bottom:1.4em; position:relative;
-    box-shadow:0 1px 2px rgba(0,0,0,.04);
+    background:var(--card);
+    border:1px solid var(--rule);
+    border-radius:10px;
+    padding:26px 26px 22px;
+    margin-bottom:18px;
+    position:relative;
   }
-  .qnum{
-    font-family:'Segoe UI', system-ui, sans-serif; font-size:.72rem; letter-spacing:.1em;
-    color:var(--brass-deep); font-weight:700; text-transform:uppercase;
+  .q-tag{
+    display:inline-block;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:.7rem;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--amber-dim);
+    background:rgba(231,195,104,.1);
+    border:1px solid rgba(231,195,104,.25);
+    padding:2px 9px;
+    border-radius:20px;
+    margin-bottom:14px;
   }
-  .qtext{ font-size:1.12rem; margin:.3em 0 .9em; line-height:1.4; }
-  .options{ display:grid; gap:.55em; }
-  .opt{
-    display:flex; align-items:center; gap:.7em; font-family:'Segoe UI', system-ui, sans-serif;
-    font-size:.97rem; padding:.55em .7em; border:1px solid var(--paper-line); border-radius:6px;
-    cursor:pointer; background:#fff; transition:border-color .15s, background .15s;
+  .q-text{
+    font-size:1.08rem;
+    line-height:1.55;
+    margin:0 0 18px 0;
   }
-  .opt:hover{border-color:var(--brass);}
-  .opt input{accent-color:var(--brass-deep); width:16px; height:16px; flex:none;}
-  .opt.correct{background:var(--good-bg); border-color:var(--good);}
-  .opt.wrong{background:var(--bad-bg); border-color:var(--bad);}
-  .mark{ width:20px; height:20px; flex:none; visibility:hidden; }
-  .opt.correct .mark, .opt.wrong .mark{visibility:visible;}
-  .mark svg{width:20px;height:20px;display:block;}
-  .stroke{ stroke-dasharray:40; stroke-dashoffset:40; animation:draw .35s ease forwards; }
-  @keyframes draw{ to{stroke-dashoffset:0;} }
+  .q-text .mjx-container{font-size:105% !important;}
+
+  .options{display:flex; flex-direction:column; gap:10px;}
+  .option{
+    display:flex; align-items:flex-start; gap:12px;
+    text-align:left;
+    background:rgba(238,243,238,.03);
+    border:1px solid var(--rule);
+    border-radius:8px;
+    padding:12px 14px;
+    color:var(--chalk);
+    font-family:'Space Grotesk', sans-serif;
+    font-size:.98rem;
+    cursor:pointer;
+    transition:border-color .15s ease, background .15s ease, transform .1s ease;
+  }
+  .option:hover:not(.locked){
+    border-color:var(--amber-dim);
+    background:rgba(231,195,104,.06);
+  }
+  .option .letter{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:.78rem;
+    color:var(--amber);
+    border:1px solid var(--amber-dim);
+    border-radius:5px;
+    width:22px; height:22px;
+    min-width:22px;
+    display:flex; align-items:center; justify-content:center;
+    margin-top:2px;
+  }
+  .option.correct{
+    border-color:var(--good);
+    background:rgba(126,201,138,.12);
+  }
+  .option.correct .letter{border-color:var(--good); color:var(--good);}
+  .option.wrong{
+    border-color:var(--bad);
+    background:rgba(224,138,125,.12);
+  }
+  .option.wrong .letter{border-color:var(--bad); color:var(--bad);}
+  .option.locked{cursor:default;}
+
   .feedback{
-    font-family:'Segoe UI', system-ui, sans-serif; font-size:.85rem; margin-top:.7em; padding-top:.6em;
-    border-top:1px dashed var(--paper-line); color:var(--ink-soft); display:none;
+    margin-top:16px;
+    padding:12px 14px;
+    border-radius:8px;
+    font-size:.9rem;
+    line-height:1.5;
+    display:none;
   }
   .feedback.show{display:block;}
-  .feedback b{color:var(--ink);}
-  .check-btn{
-    font-family:'Segoe UI', system-ui, sans-serif; font-size:.85rem; font-weight:600; color:#fff;
-    background:var(--brass-deep); border:none; padding:.5em 1.1em; border-radius:5px; cursor:pointer; margin-top:.9em;
+  .feedback.ok{background:rgba(126,201,138,.1); border:1px solid rgba(126,201,138,.3); color:var(--good);}
+  .feedback.no{background:rgba(224,138,125,.1); border:1px solid rgba(224,138,125,.3); color:var(--bad);}
+  .feedback b{color:var(--chalk);}
+
+  .nav-row{
+    display:flex; justify-content:flex-end; margin-top:16px;
   }
-  .check-btn:hover{background:var(--brass);}
-  .check-btn:disabled{background:#cfc6b0; cursor:default;}
-  .footer-actions{ text-align:center; margin-top:2em; }
-  #result{
-    font-family:'Segoe UI', system-ui, sans-serif; text-align:center; padding:1.2em;
-    border:1px solid var(--brass); border-radius:6px; background:#fffdf8; margin-top:1.5em; display:none;
+  button.next-btn{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:.9rem;
+    color:var(--board);
+    background:var(--amber);
+    border:none;
+    padding:10px 22px;
+    border-radius:7px;
+    cursor:pointer;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .2s ease;
   }
-  #result.show{display:block;}
-  #result .big{font-size:1.6rem; font-weight:700; color:var(--brass-deep); font-family:Georgia,serif;}
-  .reset-btn{
-    font-family:'Segoe UI', system-ui, sans-serif; font-size:.85rem; background:none;
-    border:1px solid var(--ink-soft); color:var(--ink-soft); padding:.5em 1.2em; border-radius:5px; cursor:pointer;
+  button.next-btn.show{opacity:1; pointer-events:auto;}
+  button.next-btn:hover{background:#f0d385;}
+
+  .results{
+    text-align:center;
+    padding:40px 20px;
   }
-  .reset-btn:hover{border-color:var(--ink); color:var(--ink);}
+  .results .big-score{
+    font-family:'Fraunces', serif;
+    font-size:clamp(2.8rem, 10vw, 4.2rem);
+    color:var(--amber);
+    margin:6px 0;
+  }
+  .results p{color:var(--chalk-dim); max-width:44ch; margin:8px auto;}
+  .restart-btn{
+    margin-top:20px;
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:.9rem;
+    color:var(--chalk);
+    background:transparent;
+    border:1px solid var(--amber-dim);
+    padding:10px 22px;
+    border-radius:7px;
+    cursor:pointer;
+  }
+  .restart-btn:hover{border-color:var(--amber); color:var(--amber);}
+
+  .hidden{display:none !important;}
+
   footer{
-    text-align:center; font-family:'Segoe UI', system-ui, sans-serif; font-size:.78rem; color:var(--ink-soft);
-    margin-top:2.5em; border-top:1px solid var(--paper-line); padding-top:1em;
+    text-align:center;
+    color:var(--chalk-dim);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:.72rem;
+    margin-top:36px;
+    opacity:.6;
   }
-  footer b{color:var(--brass-deep);}
-  @media (prefers-reduced-motion: reduce){ .stroke{animation:none; stroke-dashoffset:0;} }
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;}
+  }
 </style>
 </head>
 <body>
-<div class="sheet">
-  <header>
-    <div class="eyebrow">Tronc Commun · Auto-correction</div>
-    <h1>QCM — Les Polynômes</h1>
-    <div class="sub">Pr. Mustapha LAGUSIBY — www.mathsexcellence.com</div>
-  </header>
+<div class="wrap">
 
-  <div class="score-band">
-    <span>Progression : <span id="progVal">0/0</span></span>
-    <span>Score : <span id="scoreVal">0/0</span></span>
+  <div class="eyebrow">Contrôle continu — Polynômes</div>
+  <h1>Les <em>polynômes</em></h1>
+  <p class="subhead">16 questions sur le vocabulaire des polynômes, l'égalité de deux polynômes, les opérations (somme, produit), la division euclidienne sur \(x-\alpha\), les racines et la divisibilité.</p>
+
+  <svg class="chalk-rule" viewBox="0 0 800 14" preserveAspectRatio="none">
+    <path d="M2,7 C 80,2 140,12 220,6 C 300,1 360,11 440,6 C 520,2 580,11 660,6 C 720,3 760,9 798,6"
+          fill="none" stroke="#e7c368" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+  </svg>
+
+  <div class="progress-row">
+    <span id="progressLabel">Question 1 / 16</span>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <span class="score-chip" id="scoreChip">Score : 0</span>
   </div>
 
-  <div id="quiz"></div>
+  <div id="quizArea"></div>
 
-  <div id="result">
-    <div class="big" id="resultBig"></div>
-    <div id="resultMsg" style="margin-top:.4em;"></div>
+  <div class="results hidden" id="resultsScreen">
+    <div class="eyebrow">Résultat final</div>
+    <div class="big-score" id="finalScore">0 / 16</div>
+    <p id="finalComment"></p>
+    <button class="restart-btn" id="restartBtn">Recommencer le contrôle</button>
   </div>
 
-  <div class="footer-actions">
-    <button class="reset-btn" id="resetBtn">↺ Recommencer</button>
-  </div>
-
-  <footer>Pr. <b>Mustapha LAGUSIBY</b> — <b>www.mathsexcellence.com</b></footer>
+  <footer>LAGUSIBY MUSTAFA — Mathématiques — Les polynômes</footer>
 </div>
 
 <script>
-const QUESTIONS = [{"q":"Un polynôme de degré 3 s'écrit sous la forme :","options":["ax³+bx²+cx+d (avec a≠0)","ax²+bx+c","ax+b","a (constante)"],"correct":0,"explain":"Le degré 3 impose un terme en x³ avec un coefficient a non nul."},{"q":"Le degré du polynôme P(x) = 5x⁴ − 3x² + 1 est :","options":["4","2","1","5"],"correct":0,"explain":"Le degré est l'exposant le plus élevé présent dans le polynôme, ici 4."},{"q":"La somme de P(x)=2x²+3x et Q(x)=x²−x+4 est :","options":["3x² + 2x + 4","3x² + 4x + 4","x² + 2x − 4","2x² + 2x + 4"],"correct":0,"explain":"On additionne les coefficients de même degré : (2+1)x² + (3−1)x + 4 = 3x²+2x+4."},{"q":"Le produit de (x + 2) et (x − 3) est :","options":["x² − x − 6","x² + x − 6","x² − 5x − 6","x² − x + 6"],"correct":0,"explain":"(x+2)(x−3) = x² −3x +2x −6 = x² − x − 6."},{"q":"Une racine d'un polynôme P est un nombre a tel que :","options":["P(a) = 0","P(a) = 1","a est le degré de P","P(0) = a"],"correct":0,"explain":"C'est la définition d'une racine (ou zéro) d'un polynôme."},{"q":"Factoriser x² − 9 :","options":["(x − 3)(x + 3)","(x − 9)(x + 1)","(x − 3)²","(x + 3)²"],"correct":0,"explain":"x² − 9 = x² − 3² = (x−3)(x+3), identité remarquable a²−b²."},{"q":"Deux polynômes sont égaux si et seulement si :","options":["ils ont les mêmes coefficients pour chaque degré","ils ont le même degré seulement","ils s'annulent au même point","ils ont la même valeur en x=0 seulement"],"correct":0,"explain":"L'égalité de deux polynômes exige l'égalité de tous leurs coefficients, degré par degré."}];
-
-const quizEl = document.getElementById('quiz');
-const answered = new Array(QUESTIONS.length).fill(false);
-let score = 0;
-document.getElementById('progVal').textContent = '0/' + QUESTIONS.length;
-document.getElementById('scoreVal').textContent = '0/' + QUESTIONS.length;
-
-function markSVG(kind){
-  if(kind === 'correct'){
-    return '<svg viewBox="0 0 24 24" fill="none"><path class="stroke" d="M4 13l5 5L20 6" stroke="#3f7d58" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const QUESTIONS = [
+  {
+    tag: "Vocabulaire",
+    text: "Quel est le degré du polynôme \\(x^5 + 3x^4 - 2x + 5\\) ?",
+    options: ["4", "5", "1", "8"],
+    correct: 1,
+    explain: "Le degré d'un polynôme est celui de son monôme de plus haut degré. Ici le monôme de plus haut degré est \\(x^5\\), donc \\(\\deg(P) = 5\\)."
+  },
+  {
+    tag: "Vocabulaire",
+    text: "L'expression \\(x + 2\\sqrt{x}\\) est-elle un polynôme ?",
+    options: ["Oui, de degré 1", "Oui, de degré 2", "Non", "Oui, c'est un monôme"],
+    correct: 2,
+    explain: "Un polynôme est une somme de monômes de la forme \\(ax^n\\) avec \\(n \\in \\mathbb{N}\\). Le terme \\(2\\sqrt{x} = 2x^{1/2}\\) a un exposant non entier, donc ce n'est pas un polynôme."
+  },
+  {
+    tag: "Vocabulaire",
+    text: "Quel est le degré du polynôme affine \\(A(x) = ax+b\\) (\\(a \\neq 0\\)) ?",
+    options: ["0", "1", "2", "Il n'a pas de degré"],
+    correct: 1,
+    explain: "Par définition, le polynôme affine \\(A(x)=ax+b\\) (\\(a\\neq0\\)) est de degré 1."
+  },
+  {
+    tag: "Vocabulaire",
+    text: "Quel est le degré du trinôme \\(B(x) = ax^2+bx+c\\) (\\(a \\neq 0\\)) ?",
+    options: ["1", "2", "3", "0"],
+    correct: 1,
+    explain: "Par définition, un trinôme \\(B(x)=ax^2+bx+c\\) (\\(a\\neq0\\)) est de degré 2."
+  },
+  {
+    tag: "Égalité de deux polynômes",
+    text: "Deux polynômes sont égaux si et seulement si :",
+    options: [
+      "Ils ont la même valeur en \\(x=0\\)",
+      "Ils ont le même degré et les mêmes coefficients",
+      "Ils ont le même nombre de monômes",
+      "Ils ont le même signe"
+    ],
+    correct: 1,
+    explain: "Deux polynômes sont égaux si et seulement s'ils ont le même degré et les mêmes coefficients, monôme par monôme."
+  },
+  {
+    tag: "Application — égalité",
+    text: "Soient \\(P(x) = (a-1)x^3+2ax^2+5x+6\\) et \\(Q(x) = x^3+4x^2+(2+b)x+2b\\). Pour quelles valeurs de \\(a\\) et \\(b\\) a-t-on \\(P(x)=Q(x)\\) ?",
+    options: ["\\(a=2\\), \\(b=3\\)", "\\(a=1\\), \\(b=6\\)", "\\(a=2\\), \\(b=6\\)", "\\(a=4\\), \\(b=3\\)"],
+    correct: 0,
+    explain: "En identifiant les coefficients : \\(x^3\\) donne \\(a-1=1 \\Rightarrow a=2\\) ; \\(x^2\\) donne \\(2a=4 \\Rightarrow a=2\\) (cohérent) ; \\(x^1\\) donne \\(5=2+b \\Rightarrow b=3\\) ; le terme constant \\(6=2b \\Rightarrow b=3\\) (cohérent)."
+  },
+  {
+    tag: "Opérations sur les polynômes",
+    text: "Si \\(\\deg(P(x))=n\\) et \\(\\deg(Q(x))=m\\), quel est le degré de \\(P(x)+Q(x)\\) ?",
+    options: ["\\(n+m\\)", "\\(\\max(n,m)\\)", "\\(n-m\\)", "\\(n \\times m\\)"],
+    correct: 1,
+    explain: "Le degré d'une somme de deux polynômes est le maximum des deux degrés : \\(\\deg(P+Q) = \\max(n,m)\\)."
+  },
+  {
+    tag: "Opérations sur les polynômes",
+    text: "Si \\(\\deg(P(x))=n\\) et \\(\\deg(Q(x))=m\\), quel est le degré de \\(P(x)\\times Q(x)\\) ?",
+    options: ["\\(\\max(n,m)\\)", "\\(n+m\\)", "\\(n-m\\)", "\\(\\min(n,m)\\)"],
+    correct: 1,
+    explain: "Le degré d'un produit de deux polynômes est la somme des degrés : \\(\\deg(P\\times Q) = n+m\\)."
+  },
+  {
+    tag: "Application — opérations",
+    text: "Soient \\(P(x) = 3x^2+2x\\) et \\(Q(x) = 5x-3x^4+1\\). Quel est le degré de \\(P(x)\\times Q(x)\\) ?",
+    options: ["4", "2", "6", "8"],
+    correct: 2,
+    explain: "\\(\\deg(P)=2\\) et \\(\\deg(Q)=4\\), donc \\(\\deg(P\\times Q) = 2+4 = 6\\)."
+  },
+  {
+    tag: "Application 01",
+    text: "Sachant que \\(x^4-2x^3+x^2-2x = (x^2+1)\\,Q(x)\\), quelle est l'expression de \\(Q(x)\\) ?",
+    options: ["\\(Q(x)=x^2-2x\\)", "\\(Q(x)=x^2+2x\\)", "\\(Q(x)=x^2-2\\)", "\\(Q(x)=x-2\\)"],
+    correct: 0,
+    explain: "En effectuant la division : \\((x^2+1)(x^2-2x) = x^4-2x^3+x^2-2x\\), ce qui correspond exactement au polynôme donné. Donc \\(Q(x)=x^2-2x\\) (de degré \\(4-2=2\\))."
+  },
+  {
+    tag: "Division euclidienne sur \\((x-\\alpha)\\)",
+    text: "Lors de la division euclidienne de \\(P(x)\\) par \\((x-\\alpha)\\), quel est le degré du reste \\(R(x)\\) ?",
+    options: ["Le même degré que \\(P(x)\\)", "1", "0 (un reste constant)", "Cela dépend toujours de \\(\\alpha\\)"],
+    correct: 2,
+    explain: "Le diviseur \\((x-\\alpha)\\) est de degré 1, donc le reste de la division euclidienne a un degré strictement inférieur à 1 : c'est une constante."
+  },
+  {
+    tag: "Division euclidienne — exemple",
+    text: "Quel est le quotient de la division euclidienne de \\(P(x) = x^2+3x-2\\) par \\(x-1\\) ?",
+    options: ["\\(x-4\\), reste 2", "\\(x+4\\), reste 2", "\\(x+2\\), reste 0", "\\(x-2\\), reste 4"],
+    correct: 1,
+    explain: "En effectuant la division, on trouve \\(x^2+3x-2 = (x-1)(x+4)+2\\). Vérification : \\((x-1)(x+4) = x^2+3x-4\\), et \\(x^2+3x-4+2 = x^2+3x-2\\) ✓."
+  },
+  {
+    tag: "Racines d'un polynôme",
+    text: "Un réel \\(\\alpha\\) est une racine du polynôme \\(P(x)\\) si :",
+    options: ["\\(P(\\alpha) = 1\\)", "\\(P(\\alpha) = 0\\)", "\\(P'(\\alpha) = 0\\)", "\\(\\alpha\\) est le coefficient dominant"],
+    correct: 1,
+    explain: "Par définition, \\(\\alpha\\) est une racine de \\(P(x)\\) si et seulement si \\(P(\\alpha) = 0\\)."
+  },
+  {
+    tag: "Application — racine",
+    text: "Le nombre 1 est-il une racine du polynôme \\(P(x) = x^2+2x-3\\) ?",
+    options: ["Oui, car \\(P(1)=0\\)", "Non, car \\(P(1)=2\\)", "Non, car \\(P(1)=-3\\)", "On ne peut pas savoir"],
+    correct: 0,
+    explain: "\\(P(1) = 1^2+2(1)-3 = 1+2-3 = 0\\). Donc 1 est bien une racine de \\(P(x)\\)."
+  },
+  {
+    tag: "Application 02",
+    text: "Pour quelle valeur de \\(a\\) le nombre 2 est-il une racine de \\(P(x) = x^3-2x^2+ax+6\\) ?",
+    options: ["\\(a=3\\)", "\\(a=-3\\)", "\\(a=6\\)", "\\(a=-6\\)"],
+    correct: 1,
+    explain: "\\(P(2) = 8-8+2a+6 = 2a+6\\). On veut \\(P(2)=0\\), donc \\(2a+6=0 \\Rightarrow a=-3\\)."
+  },
+  {
+    tag: "Divisibilité",
+    text: "Le polynôme \\(P(x) = x^2-4x+4\\) est-il divisible par \\(x-2\\) ?",
+    options: ["Oui, car \\(P(2)=0\\)", "Non, car \\(P(2)=4\\)", "Oui, mais seulement si \\(x>2\\)", "On ne peut pas le savoir sans diviser"],
+    correct: 0,
+    explain: "\\(P(x)\\) est divisible par \\((x-\\alpha)\\) si et seulement si \\(\\alpha\\) est une racine de \\(P(x)\\). Ici \\(P(2) = 4-8+4 = 0\\), donc \\(P(x)\\) est bien divisible par \\(x-2\\) (en fait \\(P(x)=(x-2)^2\\))."
   }
-  return '<svg viewBox="0 0 24 24" fill="none"><path class="stroke" d="M5 5l14 14M19 5L5 19" stroke="#b0463c" stroke-width="3" stroke-linecap="round"/></svg>';
-}
+];
 
-QUESTIONS.forEach((item, qi) => {
+let current = 0;
+let score = 0;
+let answered = [];
+
+const quizArea = document.getElementById('quizArea');
+const progressLabel = document.getElementById('progressLabel');
+const progressFill = document.getElementById('progressFill');
+const scoreChip = document.getElementById('scoreChip');
+const resultsScreen = document.getElementById('resultsScreen');
+const finalScore = document.getElementById('finalScore');
+const finalComment = document.getElementById('finalComment');
+
+function renderQuestion(i){
+  const q = QUESTIONS[i];
   const card = document.createElement('div');
   card.className = 'card';
   card.innerHTML = `
-    <div class="qnum">Question ${qi+1}</div>
-    <div class="qtext">${item.q}</div>
-    <div class="options" id="opts-${qi}">
-      ${item.options.map((opt,oi) => `
-        <label class="opt" id="opt-${qi}-${oi}">
-          <input type="radio" name="q${qi}" value="${oi}">
-          <span>${opt}</span>
-          <span class="mark"></span>
-        </label>
-      `).join('')}
-    </div>
-    <button class="check-btn" id="check-${qi}">Vérifier</button>
-    <div class="feedback" id="fb-${qi}"></div>
+    <span class="q-tag">${q.tag}</span>
+    <p class="q-text">${q.text}</p>
+    <div class="options" id="opts"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="nav-row"><button class="next-btn" id="nextBtn">Question suivante →</button></div>
   `;
-  quizEl.appendChild(card);
+  quizArea.innerHTML = '';
+  quizArea.appendChild(card);
 
-  document.getElementById(`check-${qi}`).addEventListener('click', () => {
-    if(answered[qi]) return;
-    const checked = card.querySelector(`input[name="q${qi}"]:checked`);
-    if(!checked){ return; }
-    const chosen = parseInt(checked.value);
-    answered[qi] = true;
-    const isRight = chosen === item.correct;
-    if(isRight) score++;
-
-    item.options.forEach((_, oi) => {
-      const optEl = document.getElementById(`opt-${qi}-${oi}`);
-      optEl.querySelector('input').disabled = true;
-      if(oi === item.correct){
-        optEl.classList.add('correct');
-        optEl.querySelector('.mark').innerHTML = markSVG('correct');
-      } else if(oi === chosen){
-        optEl.classList.add('wrong');
-        optEl.querySelector('.mark').innerHTML = markSVG('wrong');
-      }
-    });
-
-    const fb = document.getElementById(`fb-${qi}`);
-    fb.classList.add('show');
-    fb.innerHTML = (isRight ? '<b>Correct.</b> ' : '<b>Pas tout à fait.</b> ') + item.explain;
-    document.getElementById(`check-${qi}`).disabled = true;
-
-    updateProgress();
+  const optsWrap = card.querySelector('#opts');
+  const letters = ['A','B','C','D'];
+  q.options.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.innerHTML = `<span class="letter">${letters[idx]}</span><span>${opt}</span>`;
+    btn.addEventListener('click', () => selectAnswer(idx, card, q));
+    optsWrap.appendChild(btn);
   });
-});
 
-function updateProgress(){
-  const done = answered.filter(Boolean).length;
-  document.getElementById('progVal').textContent = done + '/' + QUESTIONS.length;
-  document.getElementById('scoreVal').textContent = score + '/' + QUESTIONS.length;
-  if(done === QUESTIONS.length){
-    const res = document.getElementById('result');
-    res.classList.add('show');
-    const pct = Math.round(100*score/QUESTIONS.length);
-    let msg;
-    if(pct === 100) msg = "Excellent ! Toutes les réponses sont correctes.";
-    else if(pct >= 70) msg = "Très bien ! Relis les explications des questions manquées.";
-    else if(pct >= 40) msg = "Pas mal, mais revois le cours avant de continuer.";
-    else msg = "Reprends le cours, puis retente ce QCM.";
-    document.getElementById('resultBig').textContent = score + ' / ' + QUESTIONS.length + ' — ' + pct + '%';
-    document.getElementById('resultMsg').textContent = msg;
-    res.scrollIntoView({behavior:'smooth', block:'center'});
-  }
+  updateProgress();
+  if (window.MathJax) MathJax.typesetPromise([card]);
 }
 
-document.getElementById('resetBtn').addEventListener('click', () => location.reload());
+function selectAnswer(idx, card, q){
+  if (card.dataset.locked) return;
+  card.dataset.locked = 'true';
+  const opts = card.querySelectorAll('.option');
+  opts.forEach(o => o.classList.add('locked'));
+  opts[q.correct].classList.add('correct');
+  if (idx !== q.correct) opts[idx].classList.add('wrong');
+
+  const correct = idx === q.correct;
+  if (correct) score++;
+  answered[current] = correct;
+  scoreChip.textContent = `Score : ${score}`;
+
+  const fb = card.querySelector('#feedback');
+  fb.className = 'feedback show ' + (correct ? 'ok' : 'no');
+  fb.innerHTML = (correct ? '<b>Correct.</b> ' : '<b>Pas tout à fait.</b> ') + q.explain;
+  if (window.MathJax) MathJax.typesetPromise([fb]);
+
+  const nextBtn = card.querySelector('#nextBtn');
+  nextBtn.classList.add('show');
+  nextBtn.textContent = (current === QUESTIONS.length - 1) ? 'Voir le résultat →' : 'Question suivante →';
+  nextBtn.addEventListener('click', () => {
+    current++;
+    if (current < QUESTIONS.length){
+      renderQuestion(current);
+    } else {
+      showResults();
+    }
+  });
+}
+
+function updateProgress(){
+  progressLabel.textContent = `Question ${current+1} / ${QUESTIONS.length}`;
+  progressFill.style.width = `${(current)/QUESTIONS.length*100}%`;
+}
+
+function showResults(){
+  quizArea.innerHTML = '';
+  progressFill.style.width = '100%';
+  progressLabel.textContent = `Terminé — ${QUESTIONS.length} / ${QUESTIONS.length}`;
+  resultsScreen.classList.remove('hidden');
+  finalScore.textContent = `${score} / ${QUESTIONS.length}`;
+  const pct = Math.round(score / QUESTIONS.length * 100);
+  let comment;
+  if (pct >= 85) comment = "Excellent niveau : le vocabulaire, les opérations et la division sur (x−α) sont maîtrisés.";
+  else if (pct >= 60) comment = "Bon travail : revois les points ratés avant le contrôle.";
+  else comment = "Il faut reprendre le cours et refaire les applications avant de continuer.";
+  finalComment.textContent = comment;
+}
+
+document.getElementById('restartBtn').addEventListener('click', () => {
+  current = 0; score = 0; answered = [];
+  scoreChip.textContent = 'Score : 0';
+  resultsScreen.classList.add('hidden');
+  renderQuestion(0);
+});
+
+renderQuestion(0);
 </script>
 </body>
 </html>
