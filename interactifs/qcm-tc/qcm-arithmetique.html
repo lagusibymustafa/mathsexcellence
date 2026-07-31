@@ -3,216 +3,494 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>QCM — Arithmétique dans ℕ | Maths Excellence</title>
+<title>Contrôle — Arithmétique dans ℕ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;1,500&family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+    svg: { fontCache: 'global' },
+    options: { skipHtmlTags: ['script','noscript','style','textarea','pre'] }
+  };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js"></script>
 <style>
   :root{
-    --paper:#f9f5ec;
-    --paper-line:#e4dcc8;
-    --ink:#2e2a22;
-    --ink-soft:#6b6252;
-    --brass:#a9792c;
-    --brass-deep:#7d5a1f;
-    --good:#3f7d58;
-    --good-bg:#e9f3ec;
-    --bad:#b0463c;
-    --bad-bg:#fbeae8;
+    --board:#1b2624;
+    --board-2:#20302d;
+    --card:#233631;
+    --chalk:#eef3ee;
+    --chalk-dim:#a9bcb6;
+    --amber:#e7c368;
+    --amber-dim:#9c894f;
+    --good:#7ec98a;
+    --bad:#e08a7d;
+    --rule: rgba(238,243,238,.14);
   }
   *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
   body{
-    margin:0;
     background:
-      linear-gradient(var(--paper-line) 1px, transparent 1px);
-    background-size: 100% 2.1em;
-    background-color:var(--paper);
-    color:var(--ink);
-    font-family: Georgia, 'Iowan Old Style', 'Palatino Linotype', serif;
-    padding:2.5em 1em 4em;
+      radial-gradient(ellipse at 20% -10%, rgba(231,195,104,.07), transparent 45%),
+      var(--board);
+    color:var(--chalk);
+    font-family:'Space Grotesk', sans-serif;
+    min-height:100vh;
+    padding:40px 18px 80px;
   }
-  .sheet{ max-width:640px; margin:0 auto; }
-  header{ text-align:center; margin-bottom:1.6em; border-bottom:2px solid var(--brass); padding-bottom:1em; }
+  .wrap{max-width:840px; margin:0 auto;}
+
   .eyebrow{
-    font-family:'Segoe UI', system-ui, sans-serif;
-    letter-spacing:.14em; text-transform:uppercase; font-size:.72rem;
-    color:var(--brass-deep); font-weight:600;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:.72rem;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:var(--amber);
+    margin:0 0 10px 0;
   }
-  h1{ font-size:1.85rem; margin:.25em 0 .1em; color:var(--ink); }
-  .sub{ font-family:'Segoe UI', system-ui, sans-serif; font-size:.85rem; color:var(--ink-soft); font-style:italic; }
-  .score-band{
-    display:flex; justify-content:space-between; align-items:center;
-    font-family:'Segoe UI', system-ui, sans-serif; font-size:.9rem; color:var(--ink-soft);
-    margin-bottom:1.4em; padding:0 .2em;
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:clamp(1.7rem, 4vw, 2.5rem);
+    line-height:1.15;
+    margin:0 0 6px 0;
   }
-  #scoreVal{font-weight:700; color:var(--brass-deep); font-size:1rem;}
+  h1 em{font-style:italic; color:var(--amber); font-weight:500;}
+  .subhead{
+    color:var(--chalk-dim);
+    font-size:.95rem;
+    margin:0 0 22px 0;
+    max-width:56ch;
+  }
+  .chalk-rule{
+    width:100%; height:14px;
+    margin:6px 0 28px 0;
+    opacity:.55;
+  }
+
+  .progress-row{
+    display:flex; align-items:center; gap:14px;
+    margin-bottom:26px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:.78rem;
+    color:var(--chalk-dim);
+  }
+  .progress-track{
+    flex:1; height:6px; border-radius:4px;
+    background:rgba(238,243,238,.1);
+    overflow:hidden;
+  }
+  .progress-fill{
+    height:100%; width:0%;
+    background:linear-gradient(90deg, var(--amber-dim), var(--amber));
+    border-radius:4px;
+    transition:width .35s ease;
+  }
+  .score-chip{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:.78rem;
+    color:var(--good);
+    white-space:nowrap;
+  }
+
   .card{
-    background:#fffdf8; border:1px solid var(--paper-line); border-left:4px solid var(--brass);
-    border-radius:3px; padding:1.3em 1.4em 1.1em; margin-bottom:1.4em; position:relative;
-    box-shadow:0 1px 2px rgba(0,0,0,.04);
+    background:var(--card);
+    border:1px solid var(--rule);
+    border-radius:10px;
+    padding:26px 26px 22px;
+    margin-bottom:18px;
+    position:relative;
   }
-  .qnum{
-    font-family:'Segoe UI', system-ui, sans-serif; font-size:.72rem; letter-spacing:.1em;
-    color:var(--brass-deep); font-weight:700; text-transform:uppercase;
+  .q-tag{
+    display:inline-block;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:.7rem;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--amber-dim);
+    background:rgba(231,195,104,.1);
+    border:1px solid rgba(231,195,104,.25);
+    padding:2px 9px;
+    border-radius:20px;
+    margin-bottom:14px;
   }
-  .qtext{ font-size:1.12rem; margin:.3em 0 .9em; line-height:1.4; }
-  .options{ display:grid; gap:.55em; }
-  .opt{
-    display:flex; align-items:center; gap:.7em; font-family:'Segoe UI', system-ui, sans-serif;
-    font-size:.97rem; padding:.55em .7em; border:1px solid var(--paper-line); border-radius:6px;
-    cursor:pointer; background:#fff; transition:border-color .15s, background .15s;
+  .q-text{
+    font-size:1.08rem;
+    line-height:1.55;
+    margin:0 0 18px 0;
   }
-  .opt:hover{border-color:var(--brass);}
-  .opt input{accent-color:var(--brass-deep); width:16px; height:16px; flex:none;}
-  .opt.correct{background:var(--good-bg); border-color:var(--good);}
-  .opt.wrong{background:var(--bad-bg); border-color:var(--bad);}
-  .mark{ width:20px; height:20px; flex:none; visibility:hidden; }
-  .opt.correct .mark, .opt.wrong .mark{visibility:visible;}
-  .mark svg{width:20px;height:20px;display:block;}
-  .stroke{ stroke-dasharray:40; stroke-dashoffset:40; animation:draw .35s ease forwards; }
-  @keyframes draw{ to{stroke-dashoffset:0;} }
+  .q-text .mjx-container{font-size:105% !important;}
+
+  .options{display:flex; flex-direction:column; gap:10px;}
+  .option{
+    display:flex; align-items:flex-start; gap:12px;
+    text-align:left;
+    background:rgba(238,243,238,.03);
+    border:1px solid var(--rule);
+    border-radius:8px;
+    padding:12px 14px;
+    color:var(--chalk);
+    font-family:'Space Grotesk', sans-serif;
+    font-size:.98rem;
+    cursor:pointer;
+    transition:border-color .15s ease, background .15s ease, transform .1s ease;
+  }
+  .option:hover:not(.locked){
+    border-color:var(--amber-dim);
+    background:rgba(231,195,104,.06);
+  }
+  .option .letter{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:.78rem;
+    color:var(--amber);
+    border:1px solid var(--amber-dim);
+    border-radius:5px;
+    width:22px; height:22px;
+    min-width:22px;
+    display:flex; align-items:center; justify-content:center;
+    margin-top:2px;
+  }
+  .option.correct{
+    border-color:var(--good);
+    background:rgba(126,201,138,.12);
+  }
+  .option.correct .letter{border-color:var(--good); color:var(--good);}
+  .option.wrong{
+    border-color:var(--bad);
+    background:rgba(224,138,125,.12);
+  }
+  .option.wrong .letter{border-color:var(--bad); color:var(--bad);}
+  .option.locked{cursor:default;}
+
   .feedback{
-    font-family:'Segoe UI', system-ui, sans-serif; font-size:.85rem; margin-top:.7em; padding-top:.6em;
-    border-top:1px dashed var(--paper-line); color:var(--ink-soft); display:none;
+    margin-top:16px;
+    padding:12px 14px;
+    border-radius:8px;
+    font-size:.9rem;
+    line-height:1.5;
+    display:none;
   }
   .feedback.show{display:block;}
-  .feedback b{color:var(--ink);}
-  .check-btn{
-    font-family:'Segoe UI', system-ui, sans-serif; font-size:.85rem; font-weight:600; color:#fff;
-    background:var(--brass-deep); border:none; padding:.5em 1.1em; border-radius:5px; cursor:pointer; margin-top:.9em;
+  .feedback.ok{background:rgba(126,201,138,.1); border:1px solid rgba(126,201,138,.3); color:var(--good);}
+  .feedback.no{background:rgba(224,138,125,.1); border:1px solid rgba(224,138,125,.3); color:var(--bad);}
+  .feedback b{color:var(--chalk);}
+
+  .nav-row{
+    display:flex; justify-content:flex-end; margin-top:16px;
   }
-  .check-btn:hover{background:var(--brass);}
-  .check-btn:disabled{background:#cfc6b0; cursor:default;}
-  .footer-actions{ text-align:center; margin-top:2em; }
-  #result{
-    font-family:'Segoe UI', system-ui, sans-serif; text-align:center; padding:1.2em;
-    border:1px solid var(--brass); border-radius:6px; background:#fffdf8; margin-top:1.5em; display:none;
+  button.next-btn{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:.9rem;
+    color:var(--board);
+    background:var(--amber);
+    border:none;
+    padding:10px 22px;
+    border-radius:7px;
+    cursor:pointer;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .2s ease;
   }
-  #result.show{display:block;}
-  #result .big{font-size:1.6rem; font-weight:700; color:var(--brass-deep); font-family:Georgia,serif;}
-  .reset-btn{
-    font-family:'Segoe UI', system-ui, sans-serif; font-size:.85rem; background:none;
-    border:1px solid var(--ink-soft); color:var(--ink-soft); padding:.5em 1.2em; border-radius:5px; cursor:pointer;
+  button.next-btn.show{opacity:1; pointer-events:auto;}
+  button.next-btn:hover{background:#f0d385;}
+
+  .results{
+    text-align:center;
+    padding:40px 20px;
   }
-  .reset-btn:hover{border-color:var(--ink); color:var(--ink);}
+  .results .big-score{
+    font-family:'Fraunces', serif;
+    font-size:clamp(2.8rem, 10vw, 4.2rem);
+    color:var(--amber);
+    margin:6px 0;
+  }
+  .results p{color:var(--chalk-dim); max-width:44ch; margin:8px auto;}
+  .restart-btn{
+    margin-top:20px;
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:.9rem;
+    color:var(--chalk);
+    background:transparent;
+    border:1px solid var(--amber-dim);
+    padding:10px 22px;
+    border-radius:7px;
+    cursor:pointer;
+  }
+  .restart-btn:hover{border-color:var(--amber); color:var(--amber);}
+
+  .hidden{display:none !important;}
+
   footer{
-    text-align:center; font-family:'Segoe UI', system-ui, sans-serif; font-size:.78rem; color:var(--ink-soft);
-    margin-top:2.5em; border-top:1px solid var(--paper-line); padding-top:1em;
+    text-align:center;
+    color:var(--chalk-dim);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:.72rem;
+    margin-top:36px;
+    opacity:.6;
   }
-  footer b{color:var(--brass-deep);}
-  @media (prefers-reduced-motion: reduce){ .stroke{animation:none; stroke-dashoffset:0;} }
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;}
+  }
 </style>
 </head>
 <body>
-<div class="sheet">
-  <header>
-    <div class="eyebrow">Tronc Commun · Auto-correction</div>
-    <h1>QCM — Arithmétique dans ℕ</h1>
-    <div class="sub">Pr. Mustapha LAGUSIBY — www.mathsexcellence.com</div>
-  </header>
+<div class="wrap">
 
-  <div class="score-band">
-    <span>Progression : <span id="progVal">0/0</span></span>
-    <span>Score : <span id="scoreVal">0/0</span></span>
+  <div class="eyebrow">Contrôle continu — Arithmétique</div>
+  <h1>Arithmétique <em>dans ℕ</em></h1>
+  <p class="subhead">16 questions sur la parité, les diviseurs et multiples, les critères de divisibilité, les nombres premiers, la décomposition en facteurs premiers, le PGCD et le PPCM.</p>
+
+  <svg class="chalk-rule" viewBox="0 0 800 14" preserveAspectRatio="none">
+    <path d="M2,7 C 80,2 140,12 220,6 C 300,1 360,11 440,6 C 520,2 580,11 660,6 C 720,3 760,9 798,6"
+          fill="none" stroke="#e7c368" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+  </svg>
+
+  <div class="progress-row">
+    <span id="progressLabel">Question 1 / 16</span>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <span class="score-chip" id="scoreChip">Score : 0</span>
   </div>
 
-  <div id="quiz"></div>
+  <div id="quizArea"></div>
 
-  <div id="result">
-    <div class="big" id="resultBig"></div>
-    <div id="resultMsg" style="margin-top:.4em;"></div>
+  <div class="results hidden" id="resultsScreen">
+    <div class="eyebrow">Résultat final</div>
+    <div class="big-score" id="finalScore">0 / 16</div>
+    <p id="finalComment"></p>
+    <button class="restart-btn" id="restartBtn">Recommencer le contrôle</button>
   </div>
 
-  <div class="footer-actions">
-    <button class="reset-btn" id="resetBtn">↺ Recommencer</button>
-  </div>
-
-  <footer>Pr. <b>Mustapha LAGUSIBY</b> — <b>www.mathsexcellence.com</b></footer>
+  <footer>LAGUSIBY MUSTAFA — Mathématiques — Arithmétique dans ℕ</footer>
 </div>
 
 <script>
-const QUESTIONS = [{"q":"Un nombre est divisible par 3 si :","options":["la somme de ses chiffres est divisible par 3","son dernier chiffre est 3","il est impair","il est pair"],"correct":0,"explain":"C'est le critère de divisibilité par 3."},{"q":"PGCD(12, 18) =","options":["6","12","18","3"],"correct":0,"explain":"Les diviseurs communs de 12 et 18 : le plus grand est 6."},{"q":"PPCM(4, 6) =","options":["12","24","6","10"],"correct":0,"explain":"Le plus petit multiple commun de 4 et 6 est 12."},{"q":"Un nombre premier est :","options":["un entier > 1 divisible seulement par 1 et lui-même","un entier pair","un entier divisible par 2","un multiple de 3"],"correct":0,"explain":"C'est la définition d'un nombre premier."},{"q":"15 et 28 sont premiers entre eux si :","options":["leur PGCD est égal à 1","leur PPCM est égal à 1","ils sont tous les deux premiers","leur somme est un nombre premier"],"correct":0,"explain":"Deux nombres sont premiers entre eux si leur PGCD vaut 1."},{"q":"23 est-il un nombre premier ?","options":["Oui","Non","On ne peut pas savoir","Seulement s'il est impair"],"correct":0,"explain":"23 n'est divisible ni par 2, ni par 3 (jusqu'à √23≈4,8) : il est premier."}];
-
-const quizEl = document.getElementById('quiz');
-const answered = new Array(QUESTIONS.length).fill(false);
-let score = 0;
-document.getElementById('progVal').textContent = '0/' + QUESTIONS.length;
-document.getElementById('scoreVal').textContent = '0/' + QUESTIONS.length;
-
-function markSVG(kind){
-  if(kind === 'correct'){
-    return '<svg viewBox="0 0 24 24" fill="none"><path class="stroke" d="M4 13l5 5L20 6" stroke="#3f7d58" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const QUESTIONS = [
+  {
+    tag: "Parité",
+    text: "Soit \\(n \\in \\mathbb{N}\\). Le nombre \\(2n+5\\) est :",
+    options: ["Toujours pair", "Toujours impair", "Pair si \\(n\\) est pair seulement", "Cela dépend de \\(n\\)"],
+    correct: 1,
+    explain: "\\(2n+5 = 2n+4+1 = 2(n+2)+1\\). C'est de la forme \\(2k+1\\) avec \\(k=n+2 \\in \\mathbb{N}\\), donc \\(2n+5\\) est toujours impair."
+  },
+  {
+    tag: "Parité",
+    text: "Soit \\(n \\in \\mathbb{N}\\). Le nombre \\(6n^2+4\\) est :",
+    options: ["Toujours pair", "Toujours impair", "Pair seulement si \\(n\\) est pair", "On ne peut pas conclure"],
+    correct: 0,
+    explain: "\\(6n^2+4 = 2(3n^2+2) = 2k\\) avec \\(k = 3n^2+2 \\in \\mathbb{N}\\), donc \\(6n^2+4\\) est toujours pair, quelle que soit la parité de \\(n\\)."
+  },
+  {
+    tag: "Parité — règle de somme",
+    text: "La somme d'un nombre Impair et d'un nombre Impair est :",
+    options: ["Impaire", "Paire", "Cela dépend des nombres", "Ni pair ni impair"],
+    correct: 1,
+    explain: "D'après le tableau des règles de parité : Impair + Impair = Pair (par exemple \\(3+5=8\\))."
+  },
+  {
+    tag: "Application — parité",
+    text: "Le nombre \\(4n+6\\) (avec \\(n \\in \\mathbb{N}\\)) est :",
+    options: ["Pair", "Impair", "Pair seulement si \\(n=0\\)", "Premier"],
+    correct: 0,
+    explain: "\\(4n+6 = 2(2n+3) = 2k\\) avec \\(k=2n+3 \\in \\mathbb{N}\\), donc \\(4n+6\\) est toujours pair."
+  },
+  {
+    tag: "Application — parité",
+    text: "Le nombre \\(10n+5\\) (avec \\(n \\in \\mathbb{N}\\)) est :",
+    options: ["Pair", "Impair", "Nul", "Premier"],
+    correct: 1,
+    explain: "\\(10n+5 = 2(5n+2)+1 = 2k+1\\) avec \\(k=5n+2 \\in \\mathbb{N}\\), donc \\(10n+5\\) est toujours impair."
+  },
+  {
+    tag: "Application — étude de cas",
+    text: "Si \\(n\\) est impair, quelle est la parité de \\(n^2+8n\\) ?",
+    options: ["Pair", "Impair", "Cela dépend de la valeur de \\(n\\)", "Nul"],
+    correct: 1,
+    explain: "Si \\(n\\) est impair, \\(n^2\\) est impair (carré d'un impair) et \\(8n\\) est pair. La somme d'un impair et d'un pair est impaire, donc \\(n^2+8n\\) est impair."
+  },
+  {
+    tag: "Diviseurs",
+    text: "Quel est l'ensemble \\(D(51)\\) des diviseurs de 51 ?",
+    options: ["\\(\\{1 ; 3 ; 17 ; 51\\}\\)", "\\(\\{1 ; 3 ; 15 ; 57\\}\\)", "\\(\\{1 ; 51\\}\\)", "\\(\\{3 ; 17\\}\\)"],
+    correct: 0,
+    explain: "\\(51 = 3 \\times 17\\), donc ses diviseurs sont exactement \\(1, 3, 17\\) et \\(51\\)."
+  },
+  {
+    tag: "Multiples",
+    text: "Quel est l'ensemble \\(M(4)\\) des multiples de 4 ?",
+    options: ["\\(\\{4 ; 8 ; 12 ; 16 ...\\}\\)", "\\(\\{0 ; 4 ; 8 ; 12 ; 16 ...\\}\\)", "\\(\\{1 ; 2 ; 4\\}\\)", "\\(\\{0 ; 1 ; 4\\}\\)"],
+    correct: 1,
+    explain: "0 est multiple de tout entier naturel, donc \\(M(4) = \\{0 ; 4 ; 8 ; 12 ; 16 ...\\}\\)."
+  },
+  {
+    tag: "Critères de divisibilité",
+    text: "Pour que le nombre \\(\\overline{53x2}\\) soit divisible par 9, quelle valeur doit prendre le chiffre \\(x\\) ?",
+    options: ["\\(x = 6\\)", "\\(x = 7\\)", "\\(x = 8\\)", "\\(x = 9\\)"],
+    correct: 2,
+    explain: "La somme des chiffres est \\(5+3+x+2 = 10+x\\). Il faut que \\(10+x\\) soit multiple de 9 avec \\(0 \\leq x \\leq 9\\) : seul \\(x=8\\) donne \\(18\\), qui est divisible par 9."
+  },
+  {
+    tag: "Nombres premiers — définition",
+    text: "Un entier naturel \\(a\\) est un nombre premier si :",
+    options: [
+      "Il est impair",
+      "Il possède exactement deux diviseurs distincts : 1 et lui-même",
+      "Il n'a aucun diviseur",
+      "Il est multiple de 2"
+    ],
+    correct: 1,
+    explain: "Par définition, \\(a\\) est premier si \\(D(a) = \\{1 ; a\\}\\), c'est-à-dire s'il possède exactement deux diviseurs distincts."
+  },
+  {
+    tag: "Nombres premiers — application",
+    text: "Parmi les nombres suivants, lequel est l'ensemble exact des nombres premiers : 17 ; 42 ; 9 ; 41 ; 27 ; 11 ; 29 ?",
+    options: ["\\(\\{17 ; 41 ; 11 ; 29\\}\\)", "\\(\\{17 ; 42 ; 41\\}\\)", "\\(\\{9 ; 27 ; 42\\}\\)", "\\(\\{17 ; 9 ; 11 ; 29\\}\\)"],
+    correct: 0,
+    explain: "42 (pair, divisible par 2), 9 (\\(=3\\times3\\)) et 27 (\\(=3\\times9\\)) ne sont pas premiers. Restent 17, 41, 11 et 29, qui n'ont que deux diviseurs chacun."
+  },
+  {
+    tag: "Méthode — test de primalité",
+    text: "Pour vérifier que 97 est premier, jusqu'à quelle valeur doit-on tester les diviseurs premiers successifs ?",
+    options: ["Jusqu'à 97", "Jusqu'à \\(\\sqrt{97}\\) (donc 2, 3, 5, 7)", "Jusqu'à 50", "Jusqu'à 10 seulement pour le nombre 10"],
+    correct: 1,
+    explain: "On teste les diviseurs premiers successifs jusqu'à \\(\\sqrt{n}\\). Ici \\(\\sqrt{97} < 10\\), donc il suffit de tester 2, 3, 5 et 7."
+  },
+  {
+    tag: "Décomposition en facteurs premiers",
+    text: "Quelle est la décomposition en produit de facteurs premiers de 168 ?",
+    options: ["\\(2^3 \\times 3 \\times 7\\)", "\\(2^2 \\times 3 \\times 7\\)", "\\(2^3 \\times 3^2 \\times 7\\)", "\\(2 \\times 3 \\times 7^2\\)"],
+    correct: 0,
+    explain: "\\(168 = 2\\times84 = 2\\times2\\times42 = 2\\times2\\times2\\times21 = 2^3\\times3\\times7\\), et \\(8\\times3\\times7 = 168\\) ✓."
+  },
+  {
+    tag: "PPCM",
+    text: "Quel est le \\(PPCM(5 ; 9)\\) ?",
+    options: ["9", "45", "14", "5"],
+    correct: 1,
+    explain: "\\(M(5) = \\{0,5,10,...,45,...\\}\\) et \\(M(9)=\\{0,9,18,27,36,45,...\\}\\). Le plus petit multiple commun non nul est 45."
+  },
+  {
+    tag: "Méthode — PPCM",
+    text: "À partir des décompositions en facteurs premiers, comment obtient-on le PPCM de deux nombres ?",
+    options: [
+      "En prenant les facteurs communs à la plus petite puissance",
+      "En prenant tous les facteurs premiers (communs ou non) à la plus grande puissance",
+      "En additionnant les décompositions",
+      "En prenant uniquement les facteurs non communs"
+    ],
+    correct: 1,
+    explain: "Le PPCM est le produit de tous les facteurs premiers apparaissant dans l'une ou l'autre décomposition, chacun affecté de sa plus grande puissance."
+  },
+  {
+    tag: "Relation PGCD–PPCM",
+    text: "Sachant que \\(a \\times b = 180\\) et \\(a \\vee b = 60\\) (PPCM), que vaut \\(PGCD(a;b)\\) ?",
+    options: ["3", "12", "180", "60"],
+    correct: 0,
+    explain: "On utilise la relation \\(PPCM(a;b) \\times PGCD(a;b) = a\\times b\\), donc \\(PGCD(a;b) = \\dfrac{ab}{a\\vee b} = \\dfrac{180}{60} = 3\\)."
   }
-  return '<svg viewBox="0 0 24 24" fill="none"><path class="stroke" d="M5 5l14 14M19 5L5 19" stroke="#b0463c" stroke-width="3" stroke-linecap="round"/></svg>';
-}
+];
 
-QUESTIONS.forEach((item, qi) => {
+let current = 0;
+let score = 0;
+let answered = [];
+
+const quizArea = document.getElementById('quizArea');
+const progressLabel = document.getElementById('progressLabel');
+const progressFill = document.getElementById('progressFill');
+const scoreChip = document.getElementById('scoreChip');
+const resultsScreen = document.getElementById('resultsScreen');
+const finalScore = document.getElementById('finalScore');
+const finalComment = document.getElementById('finalComment');
+
+function renderQuestion(i){
+  const q = QUESTIONS[i];
   const card = document.createElement('div');
   card.className = 'card';
   card.innerHTML = `
-    <div class="qnum">Question ${qi+1}</div>
-    <div class="qtext">${item.q}</div>
-    <div class="options" id="opts-${qi}">
-      ${item.options.map((opt,oi) => `
-        <label class="opt" id="opt-${qi}-${oi}">
-          <input type="radio" name="q${qi}" value="${oi}">
-          <span>${opt}</span>
-          <span class="mark"></span>
-        </label>
-      `).join('')}
-    </div>
-    <button class="check-btn" id="check-${qi}">Vérifier</button>
-    <div class="feedback" id="fb-${qi}"></div>
+    <span class="q-tag">${q.tag}</span>
+    <p class="q-text">${q.text}</p>
+    <div class="options" id="opts"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="nav-row"><button class="next-btn" id="nextBtn">Question suivante →</button></div>
   `;
-  quizEl.appendChild(card);
+  quizArea.innerHTML = '';
+  quizArea.appendChild(card);
 
-  document.getElementById(`check-${qi}`).addEventListener('click', () => {
-    if(answered[qi]) return;
-    const checked = card.querySelector(`input[name="q${qi}"]:checked`);
-    if(!checked){ return; }
-    const chosen = parseInt(checked.value);
-    answered[qi] = true;
-    const isRight = chosen === item.correct;
-    if(isRight) score++;
-
-    item.options.forEach((_, oi) => {
-      const optEl = document.getElementById(`opt-${qi}-${oi}`);
-      optEl.querySelector('input').disabled = true;
-      if(oi === item.correct){
-        optEl.classList.add('correct');
-        optEl.querySelector('.mark').innerHTML = markSVG('correct');
-      } else if(oi === chosen){
-        optEl.classList.add('wrong');
-        optEl.querySelector('.mark').innerHTML = markSVG('wrong');
-      }
-    });
-
-    const fb = document.getElementById(`fb-${qi}`);
-    fb.classList.add('show');
-    fb.innerHTML = (isRight ? '<b>Correct.</b> ' : '<b>Pas tout à fait.</b> ') + item.explain;
-    document.getElementById(`check-${qi}`).disabled = true;
-
-    updateProgress();
+  const optsWrap = card.querySelector('#opts');
+  const letters = ['A','B','C','D'];
+  q.options.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.innerHTML = `<span class="letter">${letters[idx]}</span><span>${opt}</span>`;
+    btn.addEventListener('click', () => selectAnswer(idx, card, q));
+    optsWrap.appendChild(btn);
   });
-});
 
-function updateProgress(){
-  const done = answered.filter(Boolean).length;
-  document.getElementById('progVal').textContent = done + '/' + QUESTIONS.length;
-  document.getElementById('scoreVal').textContent = score + '/' + QUESTIONS.length;
-  if(done === QUESTIONS.length){
-    const res = document.getElementById('result');
-    res.classList.add('show');
-    const pct = Math.round(100*score/QUESTIONS.length);
-    let msg;
-    if(pct === 100) msg = "Excellent ! Toutes les réponses sont correctes.";
-    else if(pct >= 70) msg = "Très bien ! Relis les explications des questions manquées.";
-    else if(pct >= 40) msg = "Pas mal, mais revois le cours avant de continuer.";
-    else msg = "Reprends le cours, puis retente ce QCM.";
-    document.getElementById('resultBig').textContent = score + ' / ' + QUESTIONS.length + ' — ' + pct + '%';
-    document.getElementById('resultMsg').textContent = msg;
-    res.scrollIntoView({behavior:'smooth', block:'center'});
-  }
+  updateProgress();
+  if (window.MathJax) MathJax.typesetPromise([card]);
 }
 
-document.getElementById('resetBtn').addEventListener('click', () => location.reload());
+function selectAnswer(idx, card, q){
+  if (card.dataset.locked) return;
+  card.dataset.locked = 'true';
+  const opts = card.querySelectorAll('.option');
+  opts.forEach(o => o.classList.add('locked'));
+  opts[q.correct].classList.add('correct');
+  if (idx !== q.correct) opts[idx].classList.add('wrong');
+
+  const correct = idx === q.correct;
+  if (correct) score++;
+  answered[current] = correct;
+  scoreChip.textContent = `Score : ${score}`;
+
+  const fb = card.querySelector('#feedback');
+  fb.className = 'feedback show ' + (correct ? 'ok' : 'no');
+  fb.innerHTML = (correct ? '<b>Correct.</b> ' : '<b>Pas tout à fait.</b> ') + q.explain;
+  if (window.MathJax) MathJax.typesetPromise([fb]);
+
+  const nextBtn = card.querySelector('#nextBtn');
+  nextBtn.classList.add('show');
+  nextBtn.textContent = (current === QUESTIONS.length - 1) ? 'Voir le résultat →' : 'Question suivante →';
+  nextBtn.addEventListener('click', () => {
+    current++;
+    if (current < QUESTIONS.length){
+      renderQuestion(current);
+    } else {
+      showResults();
+    }
+  });
+}
+
+function updateProgress(){
+  progressLabel.textContent = `Question ${current+1} / ${QUESTIONS.length}`;
+  progressFill.style.width = `${(current)/QUESTIONS.length*100}%`;
+}
+
+function showResults(){
+  quizArea.innerHTML = '';
+  progressFill.style.width = '100%';
+  progressLabel.textContent = `Terminé — ${QUESTIONS.length} / ${QUESTIONS.length}`;
+  resultsScreen.classList.remove('hidden');
+  finalScore.textContent = `${score} / ${QUESTIONS.length}`;
+  const pct = Math.round(score / QUESTIONS.length * 100);
+  let comment;
+  if (pct >= 85) comment = "Excellent niveau : la parité, les diviseurs et le PGCD/PPCM sont maîtrisés.";
+  else if (pct >= 60) comment = "Bon travail : revois les points ratés avant le contrôle.";
+  else comment = "Il faut reprendre le cours et refaire les applications avant de continuer.";
+  finalComment.textContent = comment;
+}
+
+document.getElementById('restartBtn').addEventListener('click', () => {
+  current = 0; score = 0; answered = [];
+  scoreChip.textContent = 'Score : 0';
+  resultsScreen.classList.add('hidden');
+  renderQuestion(0);
+});
+
+renderQuestion(0);
 </script>
 </body>
 </html>
